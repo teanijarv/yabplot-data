@@ -1,0 +1,16 @@
+7201 DR
+7202 MnR
+7203 PAG
+7204 VTA
+7301 Left-LC
+7302 Left-LDTg
+7303 Left-mRt
+7304 Left-PBC
+7305 Left-PnO
+7306 Left-PTg
+7401 Right-LC
+7402 Right-LDTg
+7403 Right-mRt
+7404 Right-PBC
+7405 Right-PnO
+7406 Right-PTg

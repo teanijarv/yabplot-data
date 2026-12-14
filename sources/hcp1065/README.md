@@ -1,0 +1,112 @@
+# HCP1065 tractography atlas (source of tracts-hcp1065_* and tracts-xtract_*)
+
+Not stored here: the files are 590 MB. Download the archive and unzip it into `files/`
+(git-ignored), or point `scripts/build_tracts.py` at it with `--hcp1065 DIR` or
+`HCP1065_DIR=DIR`. The `.trk.gz` files are found in subfolders too, so the zip can be
+unzipped as it is.
+
+- Atlas: HCP1065 population-averaged tractography atlas (Yeh 2022), ICBM 2009a nonlinear
+  asymmetric space, 87 tracts
+- Release: https://github.com/data-others/atlas/releases/tag/hcp1065 (published
+  2024-09-25; the repository was frankyeh/data-atlas)
+- File: `hcp1065_avg_tracts_trk.zip`, 587,869,457 bytes,
+  https://github.com/data-others/atlas/releases/download/hcp1065/hcp1065_avg_tracts_trk.zip
+- sha256 (zip): `344aad4394f18b8926ed5e1bda911ad56e328c6cf75faa45e1302512ad779c67`
+  (computed 2026-12-14; GitHub shows no digest for this asset)
+- Unzipped: 87 `.trk.gz` files, 589,732,747 bytes
+- Licence: CC BY-SA 4.0, plus the HCP acknowledgment (`licenses/tracts/hcp1065.md`)
+
+The files in `yabplot_miscfiles/dev/resources/atlas/tracts/hcp1065_ORIGINALHEAVY/`, from
+which v1 was made, are identical to the zip's (same sha256 for all 87).
+
+sha256 of the unzipped files (paths as in the zip):
+
+```
+5940e02b53fd5d34d6660fc1b025bdc7ce165ccf0dbb367aa36ae85dbd8e225e  association/AF_L.trk.gz
+ee7dd90882f855f5d5c6ffcfe8fc155e4fab089989ff0c531488397c1571b5a1  association/AF_R.trk.gz
+385fd00da92b9759bd68a59f40b5c20d40e79b594ca3db6c6db52420073a1855  association/C_FPH_L.trk.gz
+1dadeffb534926ea41b85f0a187f120196c44b523fe95554e10bb60107ee08d8  association/C_FPH_R.trk.gz
+956160aa0055e0818a0edf18d9c70d2d53bed5a20ed5891493d13f5d7d9e8714  association/C_FP_L.trk.gz
+992acf5882b5e2504f0426e05bce3ae0ca90fded7a322764bab456a0c2330dbd  association/C_FP_R.trk.gz
+eb6445adf0808bd648d7ee7fd1386fadd1dc4e1abfe9413bcbf138bab6b32d57  association/C_PHP_L.trk.gz
+4a7d76d06c493a627c4566146b45324a19dea5a7c4277e621e4e94986c608d40  association/C_PHP_R.trk.gz
+dfc058009582c38f835965e187a63619ab8d7f2461979c391a0685fb37798ecf  association/C_PH_L.trk.gz
+a70c03cedbfb9bbd5ed9c8522431ee2a8c106467a1a1bc91dec57e0997365115  association/C_PH_R.trk.gz
+f164a894da82120e22b63fcff3eb50998e2191c84da7408f1e387bada5d5a5fd  association/C_PO_L.trk.gz
+54e17895878a668a76bfc6b3690d251eef4dfb21f9fd4585532c731d399291b5  association/C_PO_R.trk.gz
+ee5b8ae857bb41448af649acc524f70fa8c18fead61f4e3815848b25e7aa7c09  association/EMC_L.trk.gz
+56665c916634d0e5b7632e789567b78cf240b161b47d1af7a627d78e690ba192  association/EMC_R.trk.gz
+b53028512c362af98f1a4fca9e15b5867b13d15530dd092907dc81d35bbe2650  association/FAT_L.trk.gz
+f4d1434dbdcff0f4b227afcfbb1a0c4da3f833913cbd245a3803b872c70576a8  association/FAT_R.trk.gz
+aed906ca4255818e505cc43349f561a7050ce4f2a1617fc693c0496de760f1ad  association/IFOF_L.trk.gz
+1732db0ad9025bc1c4618346c0e7b2cd85293ac38b9050acf4aa1a9a8917cff8  association/IFOF_R.trk.gz
+3ac918d3e8d27a0a1489aa90639be04ae7ba66951428d95e3329cccc14dd35f7  association/ILF_L.trk.gz
+a7eafdd27bd28e6483fa14cc33f40bf3605c9f4181ac5808fddac32f6bb5aa6f  association/ILF_R.trk.gz
+498f27e7a20500e8f78a0fab18fa608436730289b419ebfb1cdb92281cf6db43  association/MdLF_L.trk.gz
+8cbcf058010638308e9c5f7b067f21bc5d7a9829e92494b37a937caa07a16236  association/MdLF_R.trk.gz
+36819e7084f21676b12b8c61fe646cb632c086d10344402f81d295b51b9e5ba9  association/PAT_L.trk.gz
+9e63f92d21998029b1c3e3caf9d9f64e0b6256d745b597d1a949a120179ecec9  association/PAT_R.trk.gz
+15891c5589803acafebb8a626d9c6434bfff0fc5df3305009c70d79f893e3983  association/SLF1_L.trk.gz
+35560fd8e8ef39ad6f86ad6f53677d8a9fb0dd969ff254b3d951c59b6987a4e2  association/SLF1_R.trk.gz
+b494573134de8dda1f60401eb516b306877b6f12a93ad7587b0021666a8639a9  association/SLF2_L.trk.gz
+89da8d3ebdc231f3da05cd0ef0bad57520b01b4c42ccbd0b591df87acfb76434  association/SLF2_R.trk.gz
+802461d17abe80d49bc318021bda1525d5071d53c84bbafc6ef9a9b85bccc895  association/SLF3_L.trk.gz
+5d9df69ea2a9034d9485b7fbcd6db4912d38b015779f783f7e57d7751cb51ff1  association/SLF3_R.trk.gz
+3ba5e1c6919866ebda08b0d1f1ec338e26f8604ebbe605378367a7aba6d4b343  association/UF_L.trk.gz
+b2684a8f8c7fb631a497b3951c20103f0a69bdc287c74abffb9121922fbf2998  association/UF_R.trk.gz
+51dd5e8ce113ddf95776176f394ab9bf7e1e31a68504612d6723b17cbeca678f  association/VOF_L.trk.gz
+94f59ec9faef4717b9c7e5c0eda82349d1073662b0a6d7bcf92cc778a41e9407  association/VOF_R.trk.gz
+c053c5f406c7ff269b8025e4db7276f6496a069443a245f617ae957912bf1b78  cerebellum/CB_L.trk.gz
+5b229ed6cde7103c15189dfe57c791a5047a4ce799e5dc4eb26de1949b58b5ab  cerebellum/CB_R.trk.gz
+c6eeaa3dabf331cbbad5f6c620719f2b99e895a790e3bb99a05ebfd87cb9c590  cerebellum/ICP_L.trk.gz
+4dfee3418f2d6ad2fee4239ef9178de8ece1a6bdb9d20ff066db4ca24f7c70b8  cerebellum/ICP_R.trk.gz
+7c5898f318045abfecf93c758730b8230899ca3c6e1019a3be5abda8b0cf4b8a  cerebellum/MCP.trk.gz
+05aa54180dafa03ce57b1177785ba56f61eb93b2f4bac5e929319a3f740a3a52  cerebellum/SCP.trk.gz
+3f9712bff85d10564a336ec934eb435dd7c79ddeb8ecffbb90519c6dddba3347  cerebellum/V.trk.gz
+0d81581ad24d06fb2e9ec03c7d210379b3f97d106d6471fedcca455c8de52d7c  commissural/AC.trk.gz
+5864d58821fc61123a45878026343eb753d14eecf1da92a14923b043368a9b46  commissural/CC.trk.gz
+88392f9398ee4dc9d1457300c4fe6ed038a4a9d79678821a7c047e5455fad28e  cranial nerve/CNIII_L.trk.gz
+1963357b774f292a17695a165238b31208aab83281f0b4c1e6345f8bb1484014  cranial nerve/CNIII_R.trk.gz
+f3d970039ab07da23bbb639854027b4defbfe3b0bddab05578060901bf2ebc3f  cranial nerve/CNII_L.trk.gz
+8b4a8790348ffc29fcfd9363017e59841fa56ee58a94a9f1b7f69954f0700800  cranial nerve/CNII_R.trk.gz
+406600507e5bbf6a4d38c345f4c126c5f9a99e2e9bf13ebff88943ced0fe45bb  cranial nerve/CNVIII_L.trk.gz
+eefdc5c1b157f1bbd61493fb59c3559893a26dd400978dcb6de06e2b28fda87b  cranial nerve/CNVIII_R.trk.gz
+5b8a207bf0f2e918bbe64d931324e3ac76cf9720ef3caa0ca9d544da08bced5a  cranial nerve/CNVII_L.trk.gz
+d649d9daaf99c206ef1d2405cb459f0165b76b919502243311b9be69875dceb2  cranial nerve/CNVII_R.trk.gz
+0755803a14ac3c83265b45eecebf6b333fb966cecc82baedc809070a28a33e3d  cranial nerve/CNV_L.trk.gz
+5bbfa0e9a3e4acfa2ca5e6c3f76c4c518130d7b8e0e227ff18fae64e6012bca3  cranial nerve/CNV_R.trk.gz
+192cfefd7128651a279b810f2eb0724bcc5df8021e554d9065c0f91dca2ad8f6  projection/AR_L.trk.gz
+c2d73e86a2bc31877808ae913dcb74dc8bfe740229b90dfb475d11009edaf0f3  projection/AR_R.trk.gz
+97a69859eaa2c8db34c7845c25e65922111dcb1d4f7929fa16de02225b09621a  projection/CBT_L.trk.gz
+d6f19cfb97322f4f3d2b4e7cf4455514c84dc5484845c8a490c19e4d91ddb183  projection/CBT_R.trk.gz
+9be00146af1d186454f42a83842f327cf5e655ae75aee072b5ec8174417d81ef  projection/CPT_F_L.trk.gz
+897e826dd407424734936da916d5931f243bc0402f84fc8348854bd4f42c3c5d  projection/CPT_F_R.trk.gz
+116f72a82c7ac05b33831fbf9cf40aeff48895a5f036e8bd9e5acd059ab1ff8f  projection/CPT_O_L.trk.gz
+b5e5ff14b3d5c7b097cc41a3d27d2eceddfe539ac4ef45c37674cd7e61b68af7  projection/CPT_O_R.trk.gz
+de8a2129532274f85bf11d7812998ca6d867545f94e533d1b3522db1fe4ebbf5  projection/CPT_P_L.trk.gz
+e2c99fbc63cfcaa1b2503db1603cb7a9d03c8232d53a87feb02e3ccbbe32898e  projection/CPT_P_R.trk.gz
+10c87aef5f0831e8851bb3050055b5df17151db55466d90fd15ebddad21b8e2d  projection/CST_L.trk.gz
+00b3f7b46cb8e3c16dc788b3c6967afe85d0dea355320481daab9d1a55612b90  projection/CST_R.trk.gz
+487fdb08cc60e32b5af84cc8ff50e4a6d3ea7383c37900e4058d79da383658a9  projection/CS_A_L.trk.gz
+bce2feb28269af5ef813aabf0dd2ecbb981e937d0880d61bc1f5d5f4752fe460  projection/CS_A_R.trk.gz
+5460c26c2c228e842c50814b98eb51f93d1640901b81675d80c02a2f3d003556  projection/CS_P_L.trk.gz
+b7d0d63067f0ef2a5e217210db8da5c6136e3dad7af1fec3ac3c9f75d4244cbb  projection/CS_P_R.trk.gz
+62ee6d0dce993cfaea5042a0e4a9317504cf3a1b526c2816eca720eac642db0a  projection/CS_S_L.trk.gz
+af28198e058a236f986c9699c8d71a6ae18eaa40f5c0e3a1aa1752ca8404360d  projection/CS_S_R.trk.gz
+9aac74e3d74f510af6ca4a0bfd1ccd31ad7088f1a1b66753ef67aa7a958d01c9  projection/DRTT_L.trk.gz
+d0a3e6094b4c42c53bfe5483bf935647aef976dd025bc50447ca8112516123c6  projection/DRTT_R.trk.gz
+b9047eec049efd627bc940ec3860c9976cae8b4a2d5b5b45c4f72319a574b2cd  projection/F_L.trk.gz
+f090f1430286911d1e892c24fee32f4a962dff2a2c5ff4deccb0d9cc42d2a0b0  projection/F_R.trk.gz
+6436a41cc2578670ba81188f343123f099b1ba9f04c73efc56d40eb5c666d747  projection/ML_L.trk.gz
+d9d7ed60c5fe6afb72f43890741815c2e0dfd821ab56e8b6603bc2a41bbf1048  projection/ML_R.trk.gz
+e0adc847d184a8cec821939de72488ba63e768f1fe45727a832f5e288289e80c  projection/OR_L.trk.gz
+2537f649816b7ceba905fe48eb57e510ad3d173af1a4a1587bdcbba25a0dd6b4  projection/OR_R.trk.gz
+462d5c5435ecc63a17b243fecd72f68dd7d34b7653eccb32fa208a41b978b20e  projection/RST_L.trk.gz
+ef3edd7e0e3eabb4c82ac70a22b31bfc13efac769b42ec1e384b88dc5db50671  projection/RST_R.trk.gz
+a5e1789020feff10bec251a0e8a9a0f1db9f91dcd98cd1606c9e591c026c69d2  projection/TR_A_L.trk.gz
+d210b152d230ee385d045eb42a5e70c651171b84fed962c4d0d1031627413a70  projection/TR_A_R.trk.gz
+500ef8473fd7b0e039e88ccbed78b55ec336b08beafdf78da1547e191c2cd590  projection/TR_P_L.trk.gz
+2cf793d7c4921f7a6560842c10247de607ad6383ffd03def6930309a2bc36357  projection/TR_P_R.trk.gz
+888a81b9aa7d54e75ae76a648b957ca608488dfb1af1c39e3fbaeecb02e9aed5  projection/TR_S_L.trk.gz
+5d627d1ff9b699c53fc633d4c5ea6d5eed6ee507d949a097d847a7f490faeccd  projection/TR_S_R.trk.gz
+```

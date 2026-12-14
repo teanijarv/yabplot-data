@@ -8,10 +8,12 @@ lines of an existing atlas. IDs must match the labels in the source volume.
 Run with an environment that has yabplot installed:
     python scripts/build_subcortical.py              # all atlases
     python scripts/build_subcortical.py aseg tian2020_s1
+    python scripts/build_subcortical.py --out preview aan   # build somewhere other than build/
 """
 import os
 import sys
 import shutil
+import tempfile
 import contextlib
 import io
 from pathlib import Path
@@ -19,29 +21,111 @@ from pathlib import Path
 import yabplot as yab
 
 ROOT = Path(__file__).resolve().parent.parent
-MISC = Path.home() / "Developer/yabplot_miscfiles"
-RAW = MISC / "dev/atlases_RAW/atlas/surfs"
-TIAN = MISC / "dev/Tian2020MSA/3T/Subcortex-Only"
+SRC = ROOT / "sources"
 
 # atlas name: (source volume, folder name inside the zip)
 SOURCES = {
-    "aal3": (MISC / "AAL3/AAL3v1_1mm.nii.gz", "AAL3"),
-    "aal3_nocer": (MISC / "AAL3/AAL3v1_1mm.nii.gz", "AAL3_nocer"),
-    "aseg": (RAW / "aseg/in/aseg.nii.gz", "aseg"),
-    "brainnetome_sc": (RAW / "brainnetome_sc/in/BN_Atlas_246_1mm.nii.gz", "brainnetome_sc"),
-    "musus100": (RAW / "musus100/in/musus100_mixed.nii.gz", "musus100"),
-    "musus100_dbn": (RAW / "musus100_dbn/in/musus100_DBN.nii.gz", "musus100_dbn"),
-    "musus100_tha": (RAW / "musus100_tha/in/musus100_thalamus.nii.gz", "musus100_tha"),
-    "tian2020_s1": (TIAN / "Tian_Subcortex_S1_3T.nii.gz", "tian2020_s1"),
+    "aal3": (SRC / "aal3/AAL3v1_1mm.nii.gz", "AAL3"),
+    "aal3_nocer": (SRC / "aal3/AAL3v1_1mm.nii.gz", "AAL3_nocer"),
+    "aseg": (SRC / "aseg/aseg.nii.gz", "aseg"),
+    # files/ folders are not in git: download them as their README says
+    "brainnetome_sc": (SRC / "brainnetome/files/BN_Atlas_246_1mm.nii.gz", "brainnetome_sc"),
+    "musus100": (SRC / "musus100/files/mixed.nii.gz", "musus100"),
+    "musus100_dbn": (SRC / "musus100/files/DBN.nii.gz", "musus100_dbn"),
+    "musus100_tha": (SRC / "musus100/files/thalamus.nii.gz", "musus100_tha"),
+    "tian2020_s1": (SRC / "tian2020/Tian_Subcortex_S1_3T_1mm.nii.gz", "tian2020_s1"),
+    "tian2020_s2": (SRC / "tian2020/Tian_Subcortex_S2_3T_1mm.nii.gz", "tian2020_s2"),
+    "tian2020_s3": (SRC / "tian2020/Tian_Subcortex_S3_3T_1mm.nii.gz", "tian2020_s3"),
+    "tian2020_s4": (SRC / "tian2020/Tian_Subcortex_S4_3T_1mm.nii.gz", "tian2020_s4"),
+    "cit168": (SRC / "cit168/CIT168toMNI152-FSL_det.nii.gz", "cit168"),
+    "diedrichsen2009": (SRC / "diedrichsen2009/atl-Anatom_space-MNI_dseg.nii.gz", "diedrichsen2009"),
+    "aan": (SRC / "aan/AAN_Brainstem_MNI152_1mm_v2p0.nii.gz", "aan"),
 }
 
 
-# regions left out to keep each atlas's region list (and so array input) unchanged;
-# the nucleus reuniens (8 voxels) used to be dropped as too small after smoothing
-DROP = {
-    "aal3": ["Thal_Re_L", "Thal_Re_R"],
-    "aal3_nocer": ["Thal_Re_L", "Thal_Re_R"],
-}
+def split_hemispheres(nii, out_path):
+    """Give each label a left (x < 0) and right (x > 0) ID: 2*label - 1 and 2*label.
+
+    For atlases whose labels span both hemispheres; voxels on the midline are dropped.
+    """
+    import numpy as np
+    import nibabel as nib
+    img = nib.load(nii)
+    data = np.asarray(img.dataobj).astype(int)
+    i, j, k = np.indices(data.shape)
+    x = nib.affines.apply_affine(img.affine, np.stack([i, j, k], -1))[..., 0]
+    out = np.where(data > 0, 2 * data - (x < 0), 0)
+    out[(data > 0) & (x == 0)] = 0
+    nib.save(nib.Nifti1Image(out.astype(np.int16), img.affine), out_path)
+    return out_path
+
+
+def drop_stray_voxels(label, nii, out_path):
+    """Keep only the largest connected piece of one label (26-connectivity)."""
+    import numpy as np
+    import nibabel as nib
+    from scipy import ndimage
+    img = nib.load(nii)
+    data = np.asarray(img.dataobj).round().astype(np.int16)
+    pieces, n = ndimage.label(data == label, np.ones((3, 3, 3)))
+    sizes = np.bincount(pieces.ravel())[1:]
+    data[(pieces > 0) & (pieces != sizes.argmax() + 1)] = 0
+    nib.save(nib.Nifti1Image(data, img.affine), out_path)
+    return out_path
+
+
+# MuSus-100 labels 19 voxels in the pons, 45 mm from the rest of the region, as R-VP
+# (ventral pallidum, label 167); the left side has no such piece, so it is a labelling error
+def musus_vp(nii, out_path):
+    return drop_stray_voxels(167, nii, out_path)
+
+
+def brainnetome_cleanup(nii, out_path, min_piece=0.05):
+    """Clean the Brainnetome subcortical labels before meshing.
+
+    BN_Atlas_246_1mm.nii.gz is a maximum-probability map, so region borders carry
+    one-voxel-thin wisps and specks that mesh as beads and dots. Each voxel takes the most
+    common label (or background) among itself and its 26 neighbours, once; then pieces
+    under 5% of a region are removed. This changes most regions' volume by 0-5% and keeps
+    the larger separate pieces (NAC_R 13%, rTtha_L 12%). Safe here because every region is
+    over 600 voxels: it would erase small nuclei in other atlases.
+    """
+    import numpy as np
+    import nibabel as nib
+    from scipy import ndimage
+    img = nib.load(nii)
+    data = np.asarray(img.dataobj).round().astype(int)
+    ids = list(read_lut(ROOT / "luts/subcortical/brainnetome_sc.txt"))
+    labels = np.array([0] + ids)
+    sub = np.where(np.isin(data, ids), data, 0)
+    counts = np.stack([ndimage.uniform_filter((sub == k).astype(np.float32), 3) for k in labels])
+    sub = labels[counts.argmax(0)]
+    cube = np.ones((3, 3, 3))
+    for rid in ids:
+        pieces, _ = ndimage.label(sub == rid, cube)
+        sizes = np.bincount(pieces.ravel())[1:]
+        small = np.flatnonzero(sizes < min_piece * sizes.sum()) + 1
+        sub[np.isin(pieces, small)] = 0
+    # rTtha_L (237) continues behind its body as a film one voxel thick between mPFtha_L,
+    # cTtha_L and the midline; the mesh cannot show it, so only a lump at its end appeared,
+    # as a dot. Drop the film and that lump: the parts a 3x3x3 opening cuts off from the
+    # body (271 voxels). Done for this region only: across the atlas the same step cuts
+    # real necks and tails (Otha_L, PPtha_R, rHipp_L).
+    largest = lambda pieces: pieces == np.bincount(pieces.ravel())[1:].argmax() + 1
+    body = largest(ndimage.label(sub == 237, cube)[0])
+    core = largest(ndimage.label(ndimage.binary_opening(body, cube), cube)[0])
+    sub[body & ~ndimage.binary_dilation(core, cube)] = 0
+    nib.save(nib.Nifti1Image(sub.astype(np.int16), img.affine), out_path)
+    return out_path
+
+
+# atlases whose source volume needs a step before building
+PREP = {"cit168": split_hemispheres, "musus100": musus_vp, "musus100_dbn": musus_vp,
+        "brainnetome_sc": brainnetome_cleanup}
+
+# regions left out because they are scattered voxels rather than a structure; they stay in
+# the LUT, so they would keep their place if a better source is used later
+TOO_SMALL = {"diedrichsen2009": ["Left_Fastigial", "Right_Fastigial"]}
 
 
 def read_lut(path):
@@ -54,27 +138,48 @@ def read_lut(path):
     return labels
 
 
-def build(name):
+def build(name, out_root=ROOT / "build"):
     nii, folder = SOURCES[name]
-    labels = read_lut(ROOT / "luts/subcortical" / f"{name}.txt")
-    labels = {i: n for i, n in labels.items() if n not in DROP.get(name, [])}
-    out_dir = ROOT / "build" / f"subcortical-{name}" / folder
+    if not nii.exists():
+        sys.exit(f"{nii} is missing: see the README in {nii.parent.parent}")
+    lut_path = ROOT / "luts/subcortical" / f"{name}.txt"
+    labels = read_lut(lut_path)
+    build_labels = {i: n for i, n in labels.items() if n not in TOO_SMALL.get(name, [])}
+    out_dir = Path(out_root) / f"subcortical-{name}" / folder
     if out_dir.parent.exists():
         shutil.rmtree(out_dir.parent)
 
     log = io.StringIO()
-    with contextlib.redirect_stdout(log):
-        yab.build_subcortical_atlas(str(nii), labels, str(out_dir))
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(log):
+        if name in PREP:
+            nii = PREP[name](nii, os.path.join(tmp, "prepped.nii.gz"))
+        yab.build_subcortical_atlas(str(nii), build_labels, str(out_dir))
     for line in log.getvalue().splitlines():
         if "WARNING" in line:
             print(f"  {line.strip()}")
+
+    # keep every LUT line, including left-out regions, and add the licence if there is one
+    with open(out_dir / "atlas_LUT.txt", "w") as f:
+        f.writelines(f"{i} {n}\n" for i, n in labels.items())
+    if (ROOT / "licenses/subcortical" / f"{name}.md").exists():
+        shutil.copy(ROOT / "licenses/subcortical" / f"{name}.md", out_dir / "LICENSE.md")
 
     meshes = sorted(p.stem for p in out_dir.glob("*.vtk"))
     print(f"{name}: {len(meshes)} meshes from {len(labels)} labels")
     return meshes
 
 
+def parse_args(argv, default_names):
+    """Atlas names, and the output folder given with --out (default build/)."""
+    out = ROOT / "build"
+    if "--out" in argv:
+        i = argv.index("--out")
+        out = Path(argv[i + 1]).resolve()
+        argv = argv[:i] + argv[i + 2:]
+    return argv or list(default_names), out
+
+
 if __name__ == "__main__":
-    names = sys.argv[1:] or list(SOURCES)
+    names, out = parse_args(sys.argv[1:], SOURCES)
     for name in names:
-        build(name)
+        build(name, out)
