@@ -1,17 +1,17 @@
 # FreeSurfer aseg (subcortical segmentation)
 
-All or portions of this licensed product (such portions are the "Software") have been obtained
-under license from The General Hospital Corporation "MGH" and are subject to the following terms
-and conditions:
-
 Modified: the subcortical labels of FreeSurfer's `aseg` volume were turned into surface meshes
-by yabplot-data (marching cubes and volume-keeping smoothing).
+by yabplot-data.
 
 Cite: Fischl, B., Salat, D. H., Busa, E., et al. Whole brain segmentation: automated labeling
 of neuroanatomical structures in the human brain. Neuron 33, 341-355 (2002).
 https://doi.org/10.1016/S0896-6273(02)00569-X
 
 ---
+
+All or portions of this licensed product (such portions are the "Software") have been obtained
+under license from The General Hospital Corporation "MGH" and are subject to the following terms
+and conditions:
 
          FreeSurfer Software License Agreement ("Agreement")
                     Version 1.0 (February 2011)

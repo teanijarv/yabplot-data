@@ -1,6 +1,7 @@
 # Brainnetome atlas (Fan 2016), cortical regions
 
-Source: `BN_Atlas_246_1mm.nii.gz` (MNI 1 mm), https://atlas.brainnetome.org. Regions 1-210
+Source: `Brainnetome/BNA-maxprob-thr0-1mm.nii.gz` in `BN_Atlas_for_FSL.zip` (MNI 1 mm),
+https://atlas.brainnetome.org. Regions 1-210
 (cortex) were projected to the 32k fs_LR surface by yabplot-data (wb_command
 -volume-label-to-surface-mapping, ribbon-constrained, then hole filling and majority-vote
 smoothing, as in yabplot.build_cortical_atlas) and the medial wall was set to 0. Region names

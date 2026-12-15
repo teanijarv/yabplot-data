@@ -1,24 +1,24 @@
-# XTRACT tracts from HCP1065 streamlines
+# XTRACT tracts, tracked with the XTRACT protocols on the Lv 2022 FOD template
 
-The streamlines are a fixed random subset of the HCP1065 population-averaged tractography
-atlas (Yeh 2022), cut by yabplot-data to the tract masks of the XTRACT HCP probabilistic tract
-atlases (Warrington 2020): `xtract-tract-atlases-maxprob5-1mm.nii.gz`, as distributed with FSL
-6 (package fsl-data_atlases_xtract 1.1.0) and at https://github.com/SPMIC-UoN/XTRACT_atlases.
-The masks were moved from MNI152NLin6Asym to MNI152NLin2009cAsym with the TemplateFlow
-transform `tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5`. Tract names follow
-XTRACT; which HCP1065 tracts feed each one is listed in yabplot-data's `scripts/build_tracts.py`.
-No XTRACT image is included.
+yabplot-data made these streamlines by tracking each of the 42 tracts of the XTRACT HCP
+protocols (Warrington 2020) on the population-average white-matter fibre orientation
+distribution (FOD) template of Lv et al. (2022), with MRtrix3 `tckgen` (iFOD2). Each tract's
+protocol masks (seed, targets, exclusion, stop, invert), as distributed with FSL 6 (package
+fsl-xtract_data 2.0.1), were moved to the template's space with ANTs. Tracking was kept within
+2 mm of the tract's XTRACT HCP probability map (`xtract-tract-atlases-prob-1mm.nii.gz`, voxels
+>= 1 %). The points were then moved to MNI152NLin6Asym (FSL's MNI152). The settings for each
+tract are in yabplot-data's `scripts/build_tracts.py`. No XTRACT image and no FOD data are
+included.
 
-The streamline coordinates are HCP1065 data, licensed under the Creative Commons
-Attribution-ShareAlike 4.0 International License, https://creativecommons.org/licenses/by-sa/4.0/.
-Changed versions must be shared under the same licence.
+The FOD template is dedicated to the public domain under CC0 1.0 Universal,
+https://osf.io/n4kgf/.
 
-The XTRACT atlas has no licence of its own; it ships with FSL, whose licence allows
-non-commercial use only (https://fsl.fmrib.ox.ac.uk/fsl/docs/license.html). Contact the XTRACT
-authors before using these tracts commercially.
+The XTRACT protocols and atlases have no licence of their own. They ship with FSL, whose
+licence allows non-commercial use only (https://fsl.fmrib.ox.ac.uk/fsl/docs/license.html).
+Contact the XTRACT authors before using these tracts commercially.
 
-Both atlases are derived from Human Connectome Project data, under the WU-Minn HCP Open Access
-Data Use Terms,
+The template and the XTRACT atlases are both derived from Human Connectome Project data, under
+the WU-Minn HCP Open Access Data Use Terms,
 https://www.humanconnectome.org/study/hcp-young-adult/document/wu-minn-hcp-consortium-open-access-data-use-terms
 
 Acknowledgment: "Data were provided [in part] by the Human Connectome Project, WU-Minn
@@ -27,12 +27,12 @@ the 16 NIH Institutes and Centers that support the NIH Blueprint for Neuroscienc
 by the McDonnell Center for Systems Neuroscience at Washington University."
 
 Cite:
-- Yeh, F.-C. Population-based tract-to-region connectome of the human brain and its
-  hierarchical topology. Nature Communications 13, 4933 (2022).
-  https://doi.org/10.1038/s41467-022-32595-4
 - Warrington, S., Bryant, K.L., Khrapitchev, A.A., et al. XTRACT - Standardised protocols for
   automated tractography in the human and macaque brain. NeuroImage 217, 116923 (2020).
   https://doi.org/10.1016/j.neuroimage.2020.116923
-- Ciric, R., Thompson, W.H., Lorenz, R., et al. TemplateFlow: FAIR-sharing of multi-scale,
-  multi-species brain models. Nature Methods 19, 1568-1571 (2022).
-  https://doi.org/10.1038/s41592-022-01681-2
+- Lv, J., Zeng, R., Ho, M.P., D'Souza, A., Calamante, F. Building a tissue-unbiased brain
+  template of fiber orientation distribution and tractography with multimodal registration.
+  Magnetic Resonance in Medicine (2022). https://doi.org/10.1002/mrm.29496
+- Tournier, J.-D., Smith, R., Raffelt, D., et al. MRtrix3: A fast, flexible and open software
+  framework for medical image processing and visualisation. NeuroImage 202, 116137 (2019).
+  https://doi.org/10.1016/j.neuroimage.2019.116137

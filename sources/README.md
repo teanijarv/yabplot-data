@@ -1,8 +1,8 @@
 # Sources
 
-The original files every published resource is built from, by category, so each zip can be
-traced and rebuilt. Licences are in `../licenses/<category>/<resource>.md`, which the build
-scripts copy into each zip as `LICENSE.md`. `SHA256SUMS` lists every file here.
+The original files every published resource is built from, one folder per source, so each
+zip can be traced and rebuilt. Licences are in `../licenses/<category>/<resource>.md`, which
+the build scripts copy into each zip as `LICENSE.md`. `SHA256SUMS` lists every file here.
 
 | Folder | Files | Original download |
 |---|---|---|
@@ -16,17 +16,21 @@ scripts copy into each zip as `LICENSE.md`. `SHA256SUMS` lists every file here.
 | `cit168` | `CIT168toMNI152-FSL_det.nii.gz`, `labels.txt` | https://osf.io/jkzwp/ (CIT168_Reinf_Learn_v1.1.0) |
 | `diedrichsen2009` | `atl-Anatom_space-MNI_dseg.nii.gz` (gzipped), `atl-Anatom.tsv` | https://github.com/DiedrichsenLab/cerebellar_atlases, commit 6857dfa |
 | `aan` | `AAN_Brainstem_MNI152_1mm_v2p0.nii.gz` (gzipped), colour table | https://doi.org/10.5061/dryad.zw3r228d2 |
-| `hcp1065` | not stored (590 MB): `hcp1065_avg_tracts_trk.zip`, unzip into `hcp1065/files/`; sha256s in `hcp1065/README.md` | https://github.com/data-others/atlas/releases/tag/hcp1065 (Yeh 2022; CC BY-SA 4.0 + HCP terms) |
-| `xtract` | `xtract-tract-atlases-maxprob5-1mm.nii.gz`, `XTRACT.xml`; TemplateFlow `tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5` not stored (205 MB), put in `xtract/files/` | FSL 6.0.7.2 = https://github.com/SPMIC-UoN/XTRACT_atlases (FSL licence); https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/ |
+| `xtract` | `protocols/` (XTRACT HCP protocols, 42 tracts), `xtract-tract-atlases-prob-1mm.nii.gz`, `XTRACT.xml` | FSL 6.0.7.2 `data/xtract_data/Human`, `data/atlases/XTRACT` = https://github.com/SPMIC-UoN/XTRACT_atlases (FSL licence) |
 | `fs_lr_32` | `fs_LR.32k.{L,R}.{inflated,midthickness,pial,very_inflated,white}.surf.gii` (swm is made from white and pial) | https://github.com/DiedrichsenLab/fs_LR_32, commit 8ad85c2 (HCP group average, HCP Data Use Terms) |
 | `nomedialwall` | `tpl-fsLR_den-32k_hemi-{L,R}_desc-nomedialwall_dparc.label.gii` | neuromaps fsLR 32k atlas, https://osf.io/4mw3a (file 60b684b53a6df1021bd4df2d, from TemplateFlow tpl-fsLR / HCPpipelines) |
 
-Linked rather than stored: their `README.md` gives the URL, and their `files/` folder
-(git-ignored) holds the download, checked against the hashes kept next to the README.
+Linked rather than stored: their `README.md` gives the URL and the hashes, and their
+`files/` folder (git-ignored) holds the download.
 
-| Folder | Why | Used for |
-|---|---|---|
-| `brainnetome` | terms don't allow redistribution (non-commercial, share-alike) | `subcortical-brainnetome_sc`, `cortical-brainnetome` |
-| `musus100` | no licence, "research use only" | `subcortical-musus100`, `-musus100_dbn`, `-musus100_tha` |
-| `hcp1065` | 590 MB | `tracts-hcp1065_*`, `tracts-xtract_*` |
-| `xtract` (transform only) | 205 MB | `tracts-xtract_*` |
+| Folder | Why | Original download | Used for |
+|---|---|---|---|
+| `brainnetome` | terms don't allow redistribution (non-commercial, share-alike) | https://atlas.brainnetome.org/download.html | `subcortical-brainnetome_sc`, `cortical-brainnetome` |
+| `musus100` | no licence, "research use only" | https://github.com/SMILE-Lab-ShanghaiTech/MuSus-100_Atlas | `subcortical-musus100`, `-musus100_dbn`, `-musus100_tha` |
+| `hcp1065` | 590 MB | https://github.com/data-others/atlas/releases/tag/hcp1065 (Yeh 2022; CC BY-SA 4.0 + HCP terms) | `tracts-hcp1065_*` |
+| `lv2022` | 1.3 GB | https://osf.io/n4kgf/ (Lv 2022 FOD template; CC0 + HCP terms) | `tracts-xtract_*` |
+| `bundleseg` | 187 MB | https://zenodo.org/records/12806268 (CC BY 4.0) | `tracts-bundleseg_*` |
+
+The three tract sources also have transforms to MNI152NLin6Asym made from them (about 270 MB
+each, in `files/reg/`, hashes in the README). `hcp1065` also needs TemplateFlow's
+MNI152NLin2009aAsym T1w and brain mask, which its README lists.

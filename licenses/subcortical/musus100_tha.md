@@ -1,8 +1,8 @@
 # MuSus-100 atlas (He 2023), thalamic nuclei
 
 Source: `label/thalamus.nii.gz` from https://github.com/SMILE-Lab-ShanghaiTech/MuSus-100_Atlas
-(commit e564cdb). Its regions were turned into surface meshes by yabplot-data (marching
-cubes and volume-keeping smoothing).
+(commit e564cdb). Region meshes were made from the labelled volume by
+yabplot-data.
 
 Licence: none given. The repository's README says: "Resources within this repo, including
 the atlas, label image files and label description files, is authorized for research use

@@ -1,4 +1,4 @@
-# HCP1065 tractography atlas (source of tracts-hcp1065_* and tracts-xtract_*)
+# HCP1065 tractography atlas (source of tracts-hcp1065_*)
 
 Not stored here: the files are 590 MB. Download the archive and unzip it into `files/`
 (git-ignored), or point `scripts/build_tracts.py` at it with `--hcp1065 DIR` or
@@ -16,8 +16,28 @@ unzipped as it is.
 - Unzipped: 87 `.trk.gz` files, 589,732,747 bytes
 - Licence: CC BY-SA 4.0, plus the HCP acknowledgment (`licenses/tracts/hcp1065.md`)
 
-The files in `yabplot_miscfiles/dev/resources/atlas/tracts/hcp1065_ORIGINALHEAVY/`, from
-which v1 was made, are identical to the zip's (same sha256 for all 87).
+v1 was made from the same 87 files (same sha256).
+
+From v2 the points are moved to MNI152NLin6Asym (the space of yabplot's brain meshes, about
+2 mm from 2009a). The transform is made from TemplateFlow's MNI152NLin2009aAsym template,
+downloaded into `files/tpl-MNI152NLin2009aAsym/` (md5s match the S3 ETags):
+
+```
+60e3cf9d068838cc26067c8e83d0f6e73f62a34cfe2765b846022337445fc781  tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz
+17afe7c0696e788aeceb656e16bb5e907e8d22cf8871e088e31b31c9a1941b67  tpl-MNI152NLin2009aAsym_res-1_desc-brain_mask.nii.gz
+```
+
+URL: https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009aAsym/ plus the file name.
+`python scripts/build_tracts.py --register hcp1065` multiplies the T1w by the brain mask
+(`T1w_brain.nii.gz`) and registers it to FSL's `MNI152_T1_1mm_brain` (ANTs 2.5.4
+`antsRegistrationSyN.sh -t s`) into `files/reg/`. A rerun gives a slightly different
+transform, so the release's hcp1065 tracts were built from these:
+
+```
+75b4529a4e137c9c876ee078092a3777a22f2b85bbe1d939aea3d4ea873696c7  reg/2009a2mni_0GenericAffine.mat
+cfe219fd8c6601b176ffa76d8622c5962467b008f98ae93ad177ad5fdb5fcf0c  reg/2009a2mni_1InverseWarp.nii.gz
+391dba25def46e90f10f85a3ca0cef21f5d45c30d22211c300dff19e99a3bf0d  reg/2009a2mni_1Warp.nii.gz
+```
 
 sha256 of the unzipped files (paths as in the zip):
 

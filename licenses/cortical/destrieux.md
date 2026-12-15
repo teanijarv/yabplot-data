@@ -1,9 +1,5 @@
 # Destrieux atlas (FreeSurfer aparc.a2009s)
 
-All or portions of this licensed product (such portions are the "Software") have been obtained
-under license from The General Hospital Corporation "MGH" and are subject to the following terms
-and conditions:
-
 Modified: the fsaverage `?h.aparc.a2009s.annot` labels from FreeSurfer 7.4.1 were resampled by
 yabplot-data to the fs_LR 32k surface (wb_command -label-resample, BARYCENTRIC, largest label,
 with the fs_LR sphere registered to fsaverage), and the medial wall was set to 0.
@@ -13,6 +9,10 @@ gyri and sulci using standard anatomical nomenclature. NeuroImage 53, 1-15 (2010
 https://doi.org/10.1016/j.neuroimage.2010.06.010
 
 ---
+
+All or portions of this licensed product (such portions are the "Software") have been obtained
+under license from The General Hospital Corporation "MGH" and are subject to the following terms
+and conditions:
 
          FreeSurfer Software License Agreement ("Agreement")
                     Version 1.0 (February 2011)

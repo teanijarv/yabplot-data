@@ -1,8 +1,8 @@
 # Brainnetome atlas (Fan 2016), subcortical regions
 
 Source: `BN_Atlas_246_1mm.nii.gz` (MNI 1 mm), https://atlas.brainnetome.org. Regions 211-246
-(subcortex) were turned into surface meshes by yabplot-data (marching cubes and
-volume-keeping smoothing).
+(subcortex) were cleaned (a majority filter, then pieces under 5% of a region removed) and
+turned into surface meshes by yabplot-data.
 
 Licence: the Brainnetome Center's legal agreement (https://atlas.brainnetome.org/download.html)
 makes the data available "free of charge, subject to proper attribution and an agreement to

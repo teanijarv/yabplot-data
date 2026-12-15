@@ -1,7 +1,7 @@
 [project]
 name = "yabplot-data"
 version = "v1"
-description = "Add your description here"
+description = "Build scripts for the atlases, tracts and brain meshes yabplot downloads"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

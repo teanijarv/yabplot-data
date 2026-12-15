@@ -37,11 +37,11 @@ to cite are in `sources/README.md` and `licenses/`, and in the `LICENSE.md` insi
    pin the hash of every file, so a replaced file breaks them.
 2. **A changed or new file goes into a new release** (`v2`, `v3`, ...). The file keeps its
    name; only its hash and URL change in the registry.
-3. **Never reorder the regions of an existing atlas.** For subcortical atlases and tracts,
-   yabplot matches array data to regions in the line order of the LUT file. Keep that
-   order the same as the source atlas's own LUT. Adding or removing a region changes the
-   number of values array input needs (yabplot refuses arrays of the wrong length), so
-   do it only on purpose and say so in the yabplot release notes.
+3. **Never reorder the regions of an existing atlas.** yabplot matches list or array data
+   to regions by position: the line order of the LUT for cortical and subcortical atlases,
+   alphabetical file names for tracts. Keep a LUT in the source atlas's own order. Adding
+   or removing a region changes how many values array input needs (yabplot refuses arrays
+   of the wrong length), so do it only on purpose and say so in `CHANGELOG.md`.
 
 ## Zip layout
 
@@ -57,12 +57,13 @@ Everything a published zip is made from lives here:
 - `sources/<atlas>/`: the original files, as downloaded, one folder per source atlas (one
   source can give several resources: `sources/aal3` gives `cortical-aal3` and
   `subcortical-aal3`). `sources/README.md` says where each came from, and
-  `sources/SHA256SUMS` has their hashes. Sources too big for git (HCP1065 tracts, one
-  transform) or whose terms don't allow redistribution (Brainnetome, MuSus-100) are
-  linked instead: their folder's `README.md` gives the URL and hashes, and the download
-  goes into its git-ignored `files/` folder.
-- `luts/<category>/<name>.txt`: region names, IDs and order, where the source's own table
-  can't be used as is.
+  `sources/SHA256SUMS` has their hashes. Sources too big for git (the HCP1065 tracts, the
+  Lv 2022 FOD template, the BundleSeg atlas, and the transforms made from them) or whose
+  terms don't allow redistribution (Brainnetome, MuSus-100) are linked instead: their
+  folder's `README.md` gives the URL and hashes, and the download goes into its git-ignored
+  `files/` folder.
+- `luts/<category>/<name>.txt`: region lists we wrote (names, IDs, order), see
+  `luts/README.md`.
 - `licenses/<category>/<name>.md`: licence and paper to cite, copied into the zip as
   `LICENSE.md`. Add one for every new resource.
 - `scripts/build_<kind>.py`: one per kind, `build_cortical.py`, `build_subcortical.py`,
@@ -71,13 +72,15 @@ Everything a published zip is made from lives here:
 
 Subcortical meshes are made by yabplot's `build_subcortical_atlas`, and cortical atlases
 projected from a volume (`aal3`, `brainnetome`) by its `build_cortical_atlas`, so they
-depend on the yabplot version that builds them: v2's were built with yabplot 0.7.0. Every v2
-resource rebuilds byte-identically from these with that version, and so does every v1
-resource that v2 doesn't replace, except:
-`tracts-hcp1065_*` (v1 sampled without a seed; now seeded, and v1's streamlines are an
-exact subset of the source) and `tracts-xtract_*` (v1's warped XTRACT mask is lost; the
-rebuild warps it with TemplateFlow's transform and gives slightly different tracts, so
-rebuilding changes some tract counts: decide before releasing one).
+depend on the yabplot version that builds them: v2's were built with yabplot 0.7.0. Every
+v2 resource rebuilds byte-identically from these with that version, and so does every v1
+resource that v2 doesn't replace. v2 replaces all the tracts: v1's `tracts-hcp1065_*` were
+sampled without a seed (v1's streamlines are an exact subset of the source) and v1's
+`tracts-xtract_*` were HCP1065 streamlines cut to a warped XTRACT mask that is lost. In v2
+every tract atlas is in MNI152NLin6Asym, the space of the brain meshes: hcp1065 is moved
+there from ICBM 2009a, xtract is tracked anew from the XTRACT protocols, and bundleseg is
+new. They rebuild byte-identically from the transforms whose hashes are in their source
+READMEs (see `build_tracts.py`).
 
 yabplot's builders are kept general, for any user's atlas. Fixes for one atlas live
 here instead: in `build_subcortical.py`, `PREP` holds steps a source needs first
@@ -95,31 +98,19 @@ wall vertices, kept as v1 had them.
    cell by cell in VS Code or Jupyter, or as a script to save PNGs to `preview/png/`).
 3. Redraw the overview pictures with `python scripts/overview.py` (it uses `build/` too)
    and commit them with the release.
-4. `python scripts/package.py v2` zips `build/*` into `dist/v2/` and writes `dist/v2/registry.txt`.
-5. Create the release and upload: `gh release create v2 dist/v2/*.zip --repo teanijarv/yabplot-data --notes "..."`.
-6. Copy the lines from `dist/v2/registry.txt` into yabplot's `yabplot/data/registry.txt`,
+4. Write the release's section in `CHANGELOG.md`: what is new, what changed, and anything
+   that breaks list or array input.
+5. `python scripts/package.py v2` zips `build/*` into `dist/v2/` and writes `dist/v2/registry.txt`.
+6. Create the release and upload, with the release's `CHANGELOG.md` section as the notes:
+   `gh release create v2 dist/v2/*.zip --repo teanijarv/yabplot-data --notes "..."`.
+7. Copy the lines from `dist/v2/registry.txt` into yabplot's `yabplot/data/registry.txt`,
    replacing the lines with the same file name, and add new ones. The other lines keep
    pointing at older releases.
-7. Check the downloads: delete the changed resources from the download cache
+8. Check the downloads: delete the changed resources from the download cache
    (`~/Library/Caches/yabplot` on macOS, see `pooch.os_cache("yabplot")`) and plot each one.
 
 Run the scripts with an environment that has yabplot installed.
 
-## History
+## Changes
 
-- `v1`: all files of yabplot 0.6, for yabplot 0.7.0. Moved from OSF unchanged, except the
-  subcortical atlases, which were rebuilt with volume-keeping smoothing (regions no
-  longer shrink). yabplot 0.6 and earlier still download from OSF.
-- `v2` (yabplot 0.7.0): AAL3 with `Thal_Re_L/R` in their original place (80 and 54
-  regions); Tian S1 rebuilt from the 1 mm volume in Tian's own region order (NAc before
-  GP, as in S2-S4 and Tian's label file; positions 5/6 and 13/14 swap compared with 0.6);
-  new atlases `tian2020_s2`-`s4`, `cit168`, `diedrichsen2009`, `aan`, `glasser` and
-  `destrieux`. All subcortical atlases rebuilt with yabplot 0.7.0's meshing: each region's
-  mask is blurred and meshed at the level that keeps its volume, so surfaces are smooth
-  like 0.6's without shrinking, and voxels touching only diagonally no longer turn into
-  separate dots. `musus100` and `musus100_dbn` lose 19 stray voxels labelled `R-VP` in the
-  pons (a labelling error in the source). `brainnetome_sc` is meshed from a cleaned copy of
-  its label volume (a majority filter, then pieces under 5% of a region removed), which
-  removes thin one-voxel wisps and specks; most regions change by 0-5% in volume.
-  `rTtha_L` also loses a film one voxel thick behind its body (271 voxels), which showed
-  as a loose dot. Region names and order are unchanged.
+What changes between releases, and what can break for users, is in `CHANGELOG.md`.
