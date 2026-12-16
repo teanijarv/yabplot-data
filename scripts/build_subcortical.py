@@ -16,6 +16,7 @@ import shutil
 import tempfile
 import contextlib
 import io
+import re
 from pathlib import Path
 
 import yabplot as yab
@@ -128,6 +129,74 @@ PREP = {"cit168": split_hemispheres, "musus100": musus_vp, "musus100_dbn": musus
 TOO_SMALL = {"diedrichsen2009": ["Left_Fastigial", "Right_Fastigial"]}
 
 
+# wider blur (sigma in voxels; default 1) for atlases drawn on one brain rather than averaged
+# over many: their regions carry lumps and ridges of a few mm that a 1-voxel blur keeps.
+# yabplot uses it only where a region is thick, so tails and thin ends keep their length
+BLUR = {"aseg": 2, "aal3": 2, "aal3_nocer": 2, "brainnetome_sc": 2}
+
+
+# regions that are parts of one structure, meshed together by yabplot (`groups`): they share
+# their walls exactly, instead of each being rounded off on its own, which leaves gaps and
+# overlaps between them. per atlas: region name -> group name, None for a region on its own
+MUSUS_THALAMUS = re.compile(r"^[LR]-(pf|pc|Ce|Pu\.|V\.|Li|Lpo|Fa|T\.mth|mc_in|La\.|S\.pv|F\.M|D\.|M$|A\.pr|CL|LMM)")
+
+
+def musus_group(name):
+    """thalamic nuclei, the two parts of the globus pallidus and of the substantia nigra"""
+    if MUSUS_THALAMUS.match(name):
+        return "thalamus_" + name[0]
+    if name[2:] in ("GPe", "GPi"):
+        return "GP_" + name[0]
+    if name[2:] in ("SNc", "SNr"):
+        return "SN_" + name[0]
+    return None
+
+
+def aal3_group(name):
+    """thalamic nuclei, the substantia nigra, and the cerebellar lobules with the vermis"""
+    side = name[-1] if name[-2:] in ("_L", "_R") else None
+    if name.startswith("Thal_"):
+        return "thalamus_" + side
+    if name.startswith("SN_"):
+        return "SN_" + side
+    if name.startswith(("Cerebellum_", "Vermis_")):
+        return "cerebellum"
+    return None
+
+
+def brainnetome_group(name):
+    """the parts of the amygdala, hippocampus, caudate, putamen and thalamus (not NAC or GP)"""
+    base, side = name[:-2], name[-1]
+    for key, group in {"Amyg": "amygdala", "Hipp": "hippocampus", "Ca": "caudate",
+                       "Pu": "putamen", "tha": "thalamus"}.items():
+        if base.endswith(key) and base not in ("NAC", "GP"):
+            return group + "_" + side
+    return None
+
+
+def cit168_group(name):
+    """the two parts of the globus pallidus and of the substantia nigra"""
+    group = {"GPe": "GP", "GPi": "GP", "SNc": "SN", "SNr": "SN"}.get(name[:-2])
+    return group and group + "_" + name[-1]
+
+
+def tian_group(name):
+    """the parts of each structure: aHIP-rh, pHIP-rh -> HIP_rh (THA-DP-rh -> THA_rh)"""
+    return re.match(r"^[a-z]?([A-Z][A-Za-z]+)", name).group(1) + "_" + name[-2:]
+
+
+GROUPS = {
+    "musus100": musus_group, "musus100_dbn": musus_group, "musus100_tha": musus_group,
+    "aal3": aal3_group, "aal3_nocer": aal3_group,
+    "brainnetome_sc": brainnetome_group,
+    "cit168": cit168_group,
+    "tian2020_s1": lambda n: "THA_" + n[-2:] if n[1:4] == "THA" else None,
+    "tian2020_s2": tian_group, "tian2020_s3": tian_group, "tian2020_s4": tian_group,
+    # the lobules, not the deep nuclei
+    "diedrichsen2009": lambda n: None if re.search("Dentate|Interposed|Fastigial", n) else "cerebellum",
+}
+
+
 def read_lut(path):
     """Read 'id name' lines, keeping their order."""
     labels = {}
@@ -153,7 +222,13 @@ def build(name, out_root=ROOT / "build"):
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(log):
         if name in PREP:
             nii = PREP[name](nii, os.path.join(tmp, "prepped.nii.gz"))
-        yab.build_subcortical_atlas(str(nii), build_labels, str(out_dir))
+        groups = {}
+        for n in build_labels.values():
+            group = GROUPS[name](n) if name in GROUPS else None
+            if group is not None:
+                groups.setdefault(group, []).append(n)
+        yab.build_subcortical_atlas(str(nii), build_labels, str(out_dir), groups=groups or None,
+                                    blur=BLUR.get(name, 1.0))
     for line in log.getvalue().splitlines():
         if "WARNING" in line:
             print(f"  {line.strip()}")

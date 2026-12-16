@@ -3,10 +3,11 @@ Draw one overview sheet per category of every resource yabplot ships, for the RE
 
     python scripts/overview.py                  # all sheets
     python scripts/overview.py subcortical      # some of them
+    python scripts/overview.py --preview        # also what is only in preview/
 
-Writes overview/<category>.png. As in preview.py, a resource built into build/ or
-preview/ is drawn instead of the shipped one, so run this after building a release
-and commit the sheets with it. Use a kernel with the development yabplot installed.
+Writes overview/<category>.png. A resource built into build/ is drawn instead of the
+shipped one, so the sheets show the next release: run this after building it and commit
+the sheets with it. Resources only in preview/ are left out unless --preview is given. Use a kernel with the development yabplot installed.
 """
 import sys
 from pathlib import Path
@@ -20,7 +21,7 @@ import yabplot as yab
 from yabplot.data import get_surface_paths
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import ROOT, bmesh_meshes, check_yabplot, regions, resources
+from common import FOLDERS, ROOT, bmesh_meshes, check_yabplot, regions, resources
 
 OUT = ROOT / "overview"
 COLS = 3             # tiles per row
@@ -39,8 +40,8 @@ def bmesh_tile(name, kw, ax, views):
 
 # what each sheet shows: plot function, views, extra arguments, and what a region is called
 SHEETS = {
-    # with parcel outlines, as some atlases (Schaefer) colour whole networks alike
-    "cortical": (yab.plot_cortical, ["left_lateral", "left_medial"], {"contours": True}, "regions"),
+    # default style, as most plots look (Schaefer's network colours make its parcels blend)
+    "cortical": (yab.plot_cortical, ["left_lateral", "left_medial"], {}, "regions"),
     # without the brain, so small and deep regions are visible
     "subcortical": (yab.plot_subcortical, ["left_lateral", "superior"], {"bmesh": None}, "regions"),
     "tracts": (yab.plot_tracts, ["left_lateral", "superior"], {}, "tracts"),
@@ -48,9 +49,9 @@ SHEETS = {
 }
 
 
-def sheet(category):
+def sheet(category, folders=(ROOT / "build",)):
     plot, views, extra, unit = SHEETS[category]
-    items = list(resources(category))
+    items = list(resources(category, folders=folders))
     rows = int(np.ceil(len(items) / COLS))
     fig, axes = plt.subplots(rows, COLS, figsize=(COLS * TILE[0], rows * TILE[1]), dpi=DPI,
                              squeeze=False)
@@ -76,5 +77,7 @@ def sheet(category):
 
 if __name__ == "__main__":
     check_yabplot()
-    for category in sys.argv[1:] or SHEETS:
-        sheet(category)
+    args = [a for a in sys.argv[1:] if a != "--preview"]
+    folders = FOLDERS if "--preview" in sys.argv else (ROOT / "build",)
+    for category in args or SHEETS:
+        sheet(category, folders)

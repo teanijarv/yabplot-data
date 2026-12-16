@@ -15,6 +15,8 @@ f0de8093fc336ddea7fdefde91449f552accdb198dd51a559718262adf317aac  ./destrieux/rh
 fddcf0eeecc6e0f62142164f7c0ac24fda1f0be8cb653d3f037970184c5ba98f  ./destrieux/rh.sphere
 31987d139b6cdf1040188d1795bf23c213c57f8e84fb45f2c04823d996b0defc  ./destrieux/tpl-fsLR_space-fsaverage_den-32k_hemi-L_sphere.surf.gii
 8c1f67fa8fb3024ad3b292be995d5c9bae07dc4dbdd53fbac48e511e1366553d  ./destrieux/tpl-fsLR_space-fsaverage_den-32k_hemi-R_sphere.surf.gii
+c5c9647bee97a7c62c2ce87e522907aadb64385f558d4db75cac421b6d2653c4  ./dkt/lh.aparc.DKTatlas.annot
+fa9dca53ff4350e86deb20eb2439a7cfdbb3ba9d4e5e37739cfba285920f327f  ./dkt/rh.aparc.DKTatlas.annot
 ba7004bb03279400527ea830ad1de303406e17832f93e3baf49b7942b1b6a99d  ./glasser/fMRI_vertex_info_32k.npz
 b1e6545bbb6c992d4cddfbe16d1bd40e4e6ce741caa6c675a7de5e070c26f0d6  ./glasser/mmp_1.0.npz
 7badc134a11bdcac50cb2cd5d2543c9301d3f9e5a10bd595493931e8eae68463  ./schaefer/Schaefer2018_1000Parcels_7Networks_order.txt

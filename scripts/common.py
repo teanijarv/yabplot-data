@@ -15,13 +15,14 @@ def check_yabplot():
               "arguments used here and download other files (pip install -e ../yabplot)")
 
 
-def resources(category, only=None):
+def resources(category, only=None, folders=FOLDERS):
     """(name, where it comes from, plot arguments) for every resource of a category.
 
-    A resource built locally into build/ or preview/ is used instead of the shipped one.
+    A resource built locally into one of folders (build/, preview/) is used instead of the
+    shipped one.
     """
     local = {}
-    for folder in FOLDERS:
+    for folder in folders:
         for res in sorted(folder.glob(f"{category}-*")):
             inner = [p for p in res.iterdir() if p.is_dir()]
             local[res.name.split("-", 1)[1]] = (f"{folder.name}/{res.name}", inner[0] if inner else res)

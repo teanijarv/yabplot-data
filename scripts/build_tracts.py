@@ -3,7 +3,9 @@ Build the tract atlases into build/.
 
 hcp1065_<size>: for each of the 87 tracts of the HCP1065 population tractography atlas
 (Yeh 2022), a random subset of its streamlines: int(n * ratio), but at least 10 (or all, if
-fewer), moved from ICBM 2009a (MNI152NLin2009aAsym) to MNI152NLin6Asym.
+fewer), moved from ICBM 2009a (MNI152NLin2009aAsym) to MNI152NLin6Asym. The source has a
+point every 0.5 mm; every 2nd point is kept (plus each end), a step of about 1 mm like
+xtract's, which halves file size, plot time and memory with no visible change.
 
 xtract_<size>: the 42 tracts of XTRACT (Warrington 2020), tracked with MRtrix3 tckgen (iFOD2)
 on the Lv 2022 population FOD template with each tract's XTRACT protocol: seed, targets,
@@ -291,10 +293,13 @@ def hcp1065_files():
 
 
 def hcp1065_subsample(tract, ratio):
-    """A fixed random subset of an HCP1065 tract's streamlines (MNI152NLin2009aAsym)."""
+    """A fixed random subset of an HCP1065 tract's streamlines (MNI152NLin2009aAsym), at ~1 mm steps."""
     with gzip.open(hcp1065_files()[tract], "rb") as f:
         sl = nib.streamlines.TrkFile.load(f).streamlines
-    return sl[pick(len(sl), max(int(len(sl) * ratio), 10), tract)]
+    sl = sl[pick(len(sl), max(int(len(sl) * ratio), 10), tract)]
+    # every 2nd point and the last: a step of about 1 mm instead of 0.5 mm
+    return nib.streamlines.ArraySequence(
+        [s[np.unique(np.r_[np.arange(0, len(s), 2), len(s) - 1])] for s in sl])
 
 
 # --- build --------------------------------------------------------------------------------------

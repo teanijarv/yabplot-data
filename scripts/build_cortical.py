@@ -13,7 +13,7 @@ Run with an environment that has yabplot installed:
     python scripts/build_cortical.py --out preview glasser   # build somewhere other than build/
 
 Sources are read from sources/<atlas>/ (brainnetome from sources/brainnetome/files/,
-see its README). destrieux, aal3 and brainnetome need Connectome Workbench (wb_command);
+see its README). destrieux, dkt, aal3 and brainnetome need Connectome Workbench (wb_command);
 aal3 and brainnetome were made with version 1.5.0.
 """
 import io
@@ -77,30 +77,48 @@ def _write_gifti_surface(surf, out):
     nib.save(img, out)
 
 
-def destrieux():
-    """FreeSurfer aparc.a2009s (Destrieux 2010), 74 regions per hemisphere.
+def from_fsaverage(annots, skip=()):
+    """FreeSurfer fsaverage annots ({hemi} in the path) to fs_LR 32k, IDs 1..n per hemisphere.
 
-    Resampled from fsaverage to fs_LR 32k with the fs_LR sphere registered to fsaverage
-    (the HCP/neuromaps route), keeping the largest label at each vertex.
+    Resampled with the fs_LR sphere registered to fsaverage (the HCP/neuromaps route),
+    keeping the largest label at each vertex. Labels named in skip, and labels the annot
+    lists but no vertex has, are left out. Names get an L_/R_ prefix.
     """
-    src = SRC / "destrieux"
-    skip = {"Unknown", "Medial_wall"}
+    spheres = SRC / "destrieux"
     labels, lut = np.zeros(2 * N_VERT, int), []
     with tempfile.TemporaryDirectory() as tmp:
         for k, (h, fh) in enumerate([("L", "lh"), ("R", "rh")]):
             sphere, label, out = f"{tmp}/{fh}.sphere.surf.gii", f"{tmp}/{fh}.label.gii", f"{tmp}/{h}.32k.label.gii"
-            _write_gifti_surface(src / f"{fh}.sphere", sphere)
-            _write_gifti_label(src / f"{fh}.aparc.a2009s.annot", label)
+            annot = str(annots).format(hemi=fh)
+            ids, _, names = nib.freesurfer.read_annot(annot)
+            used = {names[i].decode() for i in np.unique(ids) if i >= 0}
+            _write_gifti_surface(spheres / f"{fh}.sphere", sphere)
+            _write_gifti_label(annot, label)
             subprocess.run(["wb_command", "-label-resample", label, sphere,
-                            src / f"tpl-fsLR_space-fsaverage_den-32k_hemi-{h}_sphere.surf.gii",
+                            spheres / f"tpl-fsLR_space-fsaverage_den-32k_hemi-{h}_sphere.surf.gii",
                             "BARYCENTRIC", out, "-largest"], check=True)
             g = nib.load(out)
-            table = [lab for lab in g.labeltable.labels if lab.label not in skip]
+            table = [lab for lab in g.labeltable.labels if lab.label not in skip and lab.label in used]
             new_id = {lab.key: i + 1 + k * len(table) for i, lab in enumerate(table)}
             labels[k * N_VERT:(k + 1) * N_VERT] = [new_id.get(int(x), 0) for x in g.darrays[0].data]
             lut += [(new_id[lab.key], f"{h}_{lab.label}", *(np.asarray(lab.rgba[:3]) * 255).round().astype(int))
                     for lab in table]
     return labels, lut
+
+
+def destrieux():
+    """FreeSurfer aparc.a2009s (Destrieux 2010), 74 regions per hemisphere."""
+    return from_fsaverage(SRC / "destrieux/{hemi}.aparc.a2009s.annot", {"Unknown", "Medial_wall"})
+
+
+def dkt():
+    """FreeSurfer aparc.DKTatlas (Desikan-Killiany-Tourville, Klein & Tourville 2012), 31 regions
+    per hemisphere.
+
+    fsaverage has no DKT annot, so sources/dkt holds the one FreeSurfer's classifier gives on
+    fsaverage, made the way recon-all makes it (see sources/README.md).
+    """
+    return from_fsaverage(SRC / "dkt/{hemi}.aparc.DKTatlas.annot", {"unknown", "corpuscallosum"})
 
 
 def aparc():
@@ -166,7 +184,7 @@ def brainnetome():
         return from_volume(nii, {**cortical, **subcortical}, subcortical.values())
 
 
-ATLASES = {"glasser": glasser, "destrieux": destrieux, "aparc": aparc, "aal3": aal3,
+ATLASES = {"glasser": glasser, "destrieux": destrieux, "dkt": dkt, "aparc": aparc, "aal3": aal3,
            "brainnetome": brainnetome,
            **{f"schaefer{k}": (lambda k=k: schaefer(k)) for k in (100, 200, 300, 400, 1000)}}
 # atlases published with the labels their source has on the medial wall

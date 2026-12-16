@@ -87,6 +87,9 @@ yabplot's builders are kept general, for any user's atlas. Fixes for one atlas l
 here instead: in `build_subcortical.py`, `PREP` holds steps a source needs first
 (splitting bilateral labels, removing stray voxels, cleaning Brainnetome's ragged label
 borders) and `TOO_SMALL` holds regions left out because they are only scattered voxels.
+`GROUPS` says which regions are parts of one structure (the thalamic nuclei, the cerebellar
+lobules, the parts of a Tian region): yabplot meshes them together (`groups=`), so
+neighbouring regions share their walls instead of each being rounded off on its own.
 In `build_cortical.py`, `KEEP_MEDIAL_WALL` lists atlases whose source labels some medial
 wall vertices, kept as v1 had them.
 
