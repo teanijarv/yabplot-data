@@ -1,8 +1,8 @@
 # Changelog
 
 What changes for users between releases of this repository. A release never changes the
-files of an earlier one, and each yabplot version downloads from the release its registry
-points to.
+files of an earlier one (the one exception is in v1), and each yabplot version downloads
+from the release its registry points to.
 
 Data keyed by name (dict, Series, DataFrame) keeps working unless a name changes. Data given
 as a list or array follows the region order, so changes to the order or the number of regions
@@ -54,7 +54,12 @@ are listed under **Breaking**.
   tract: 100, 250, 500, 1000 for tiny to large. Licence: CC0 template + FSL non-commercial
   (v1: CC BY-SA 4.0 from HCP1065).
 
-## v1 (2026-12-13)
-- All files of yabplot 0.6, moved from OSF unchanged, except the subcortical atlases. Those
-  were rebuilt with volume-keeping smoothing, so regions no longer shrink. Region names and
-  order are unchanged. yabplot 0.6 and earlier still download from OSF.
+## v1 (2026-12-13, files replaced 2026-12-16)
+- All 30 files of yabplot 0.6, copied from OSF unchanged (same sha256 as yabplot 0.6's
+  registry). yabplot 0.6 and earlier still download from OSF.
+- The one exception to "never change a published file": until 2026-12-16, v1 held 8
+  subcortical atlases rebuilt with volume-keeping smoothing (`aal3`, `aal3_nocer`, `aseg`,
+  `brainnetome_sc`, `musus100`, `musus100_dbn`, `musus100_tha`, `tian2020_s1`). They were
+  replaced with the OSF originals so that v1 is an exact copy of OSF and every re-meshed atlas
+  first appears in v2. No released yabplot version downloaded from v1, and region names and
+  order are the same in both.
