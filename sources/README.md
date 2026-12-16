@@ -11,13 +11,13 @@ the build scripts copy into each zip as `LICENSE.md`. `SHA256SUMS` lists every f
 | `glasser` | `mmp_1.0.npz`, `fMRI_vertex_info_32k.npz` | https://github.com/rmldj/hcp-utils (HCP-MMP1.0, HCP Data Use Terms) |
 | `destrieux` | `?h.aparc.a2009s.annot`, `?h.sphere` (FreeSurfer 7.4.1 fsaverage), `tpl-fsLR_space-fsaverage_den-32k_hemi-?_sphere.surf.gii` | FreeSurfer; TemplateFlow tpl-fsLR |
 | `aal3` | `AAL3v1_1mm.nii.gz`, `AAL3v1_1mm.nii.txt` (also used for `cortical-aal3`) | https://www.gin.cnrs.fr/en/tools/aal/ (AAL 3v2 package, GPL) |
-| `aseg` | `aseg.nii.gz`, `FreeSurferColorLUT_asegOnly.txt` | FreeSurfer |
+| `aseg` | `aseg.nii.gz`, `FreeSurferColorLUT_asegOnly.txt` (also used for the cerebellum and brainstem of `bmesh-*_cb`) | FreeSurfer 7.4.1 `subjects/cvs_avg35_inMNI152/mri/aseg.mgz` (voxel-identical; converted to NIfTI, hence the "FreeSurfer Jun 14 2023" header) |
 | `tian2020` | `Tian_Subcortex_S{1-4}_3T_1mm.nii.gz`, `*_label.txt` | https://github.com/yetianmed/subcortex (Group-Parcellation/3T/Subcortex-Only) |
-| `cit168` | `CIT168toMNI152-FSL_det.nii.gz`, `labels.txt` | https://osf.io/jkzwp/ (CIT168_Reinf_Learn_v1.1.0) |
-| `diedrichsen2009` | `atl-Anatom_space-MNI_dseg.nii.gz` (gzipped), `atl-Anatom.tsv` | https://github.com/DiedrichsenLab/cerebellar_atlases, commit 6857dfa |
+| `cit168` | `CIT168toMNI152-FSL_det.nii.gz`, `labels.txt` (the mammillary nucleus gave the midbrain landmark `MB` in `build_surfaces.py`; volume value = `labels.txt` index + 1) | https://osf.io/jkzwp/ (CIT168_Reinf_Learn_v1.1.0) |
+| `diedrichsen2009` | `atl-Anatom_space-MNI_dseg.nii.gz` (gzipped), `atl-Anatom.tsv` (the lobules are also used for the cerebellum of `bmesh-*_cb`) | https://github.com/DiedrichsenLab/cerebellar_atlases, commit 6857dfa |
 | `aan` | `AAN_Brainstem_MNI152_1mm_v2p0.nii.gz` (gzipped), colour table | https://doi.org/10.5061/dryad.zw3r228d2 |
 | `xtract` | `protocols/` (XTRACT HCP protocols, 42 tracts), `xtract-tract-atlases-prob-1mm.nii.gz`, `XTRACT.xml` | FSL 6.0.7.2 `data/xtract_data/Human`, `data/atlases/XTRACT` = https://github.com/SPMIC-UoN/XTRACT_atlases (FSL licence) |
-| `fs_lr_32` | `fs_LR.32k.{L,R}.{inflated,midthickness,pial,very_inflated,white}.surf.gii` (swm is made from white and pial) | https://github.com/DiedrichsenLab/fs_LR_32, commit 8ad85c2 (HCP group average, HCP Data Use Terms) |
+| `fs_lr_32` | `fs_LR.32k.{L,R}.{inflated,midthickness,pial,very_inflated,white}.surf.gii` (swm is made from white and pial; also the cortex of `bmesh-*_cb`) | https://github.com/DiedrichsenLab/fs_LR_32, commit 8ad85c2 (HCP group average, HCP Data Use Terms) |
 | `nomedialwall` | `tpl-fsLR_den-32k_hemi-{L,R}_desc-nomedialwall_dparc.label.gii` | neuromaps fsLR 32k atlas, https://osf.io/4mw3a (file 60b684b53a6df1021bd4df2d, from TemplateFlow tpl-fsLR / HCPpipelines) |
 
 Linked rather than stored: their `README.md` gives the URL and the hashes, and their

@@ -41,8 +41,28 @@ def regions(category, kw):
 
 
 def bmesh_paths(name, kw):
-    """Left and right surface files of a brain mesh, shipped or local."""
+    """Left and right cortex surface files of a brain mesh, shipped or local."""
     from yabplot.data import get_surface_paths
     if "atlas" in kw:
         return get_surface_paths(name, "bmesh")
-    return [next(Path(kw["custom_atlas_path"]).glob(f"*.{h}.*.surf.gii")) for h in "LR"]
+    return [next(Path(kw["custom_atlas_path"]).glob(f"fs_LR.32k.{h}.*.surf.gii")) for h in "LR"]
+
+
+def bmesh_meshes(name, kw, mask, extra_value=1.0):
+    """Left and right brain mesh with the cortex mask as point data "cortex".
+
+    A *_cb mesh gets its cerebellum and brainstem added to each side, with "cortex" set to
+    extra_value there.
+    """
+    import numpy as np
+    from yabplot.utils import load_gii2pv
+    meshes = []
+    for h, path, m in zip("LR", bmesh_paths(name, kw), mask):
+        mesh = load_gii2pv(str(path))
+        mesh["cortex"] = m.astype(float)
+        for extra in Path(path).parent.glob(f"cerebellum_brainstem.{h}.*.surf.gii"):
+            part = load_gii2pv(str(extra))
+            part["cortex"] = np.full(part.n_points, float(extra_value))
+            mesh = mesh.merge(part)
+        meshes.append(mesh)
+    return meshes

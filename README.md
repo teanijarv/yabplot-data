@@ -21,12 +21,12 @@ to cite are in `sources/README.md` and `licenses/`, and in the `LICENSE.md` insi
 ![subcortical atlases](overview/subcortical.png)
 </details>
 
-<details><summary><b>Tracts</b> (<code>plot_tracts</code>)</summary>
+<details open><summary><b>Tracts</b> (<code>plot_tracts</code>)</summary>
 
 ![tracts](overview/tracts.png)
 </details>
 
-<details><summary><b>Brain meshes</b> (<code>bmesh=</code>), medial wall in darker grey</summary>
+<details open><summary><b>Brain meshes</b> (<code>bmesh=</code>), medial wall in darker grey</summary>
 
 ![brain meshes](overview/bmesh.png)
 </details>
@@ -65,7 +65,8 @@ Everything a published zip is made from lives here:
 - `luts/<category>/<name>.txt`: region lists we wrote (names, IDs, order), see
   `luts/README.md`.
 - `licenses/<category>/<name>.md`: licence and paper to cite, copied into the zip as
-  `LICENSE.md`. Add one for every new resource.
+  `LICENSE.md`. Add one for every new resource. A resource made from several sources joins
+  theirs (`bmesh-pial_cb` gets `pial.md` and `cerebellum_brainstem.md`).
 - `scripts/build_<kind>.py`: one per kind, `build_cortical.py`, `build_subcortical.py`,
   `build_tracts.py` and `build_surfaces.py` (bmesh and label). Each takes resource names
   and `--out DIR` (default `build/`).

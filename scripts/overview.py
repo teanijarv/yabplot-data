@@ -18,10 +18,9 @@ from matplotlib.colors import ListedColormap
 
 import yabplot as yab
 from yabplot.data import get_surface_paths
-from yabplot.utils import load_gii2pv
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import ROOT, bmesh_paths, check_yabplot, regions, resources
+from common import ROOT, bmesh_meshes, check_yabplot, regions, resources
 
 OUT = ROOT / "overview"
 COLS = 3             # tiles per row
@@ -32,11 +31,10 @@ DPI = 100
 def bmesh_tile(name, kw, ax, views):
     """A brain mesh, with the medial wall (outside label-nomedialwall) darker."""
     mask = [nib.load(p).darrays[0].data for p in get_surface_paths("nomedialwall", "label")]
-    lh, rh = (load_gii2pv(str(p)) for p in bmesh_paths(name, kw))
-    lh["cortex"], rh["cortex"] = mask
+    lh, rh = bmesh_meshes(name, kw, mask)
     yab.plot_vertexwise(lh, rh, scalars="cortex", cmap=ListedColormap(["#9a9a9a", "#e2e2e2"]),
                         vminmax=[0, 1], views=views, layout=(1, len(views)), ax=ax)
-    return "fs_LR 32k"
+    return "fs_LR 32k + cerebellum, brainstem" if name.endswith("_cb") else "fs_LR 32k"
 
 
 # what each sheet shows: plot function, views, extra arguments, and what a region is called

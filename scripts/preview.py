@@ -20,11 +20,10 @@ import matplotlib.pyplot as plt
 import nibabel as nib
 import yabplot as yab
 from yabplot.data import get_surface_paths
-from yabplot.utils import load_gii2pv
 
 # common.py sits next to this file (an interactive window may start in the repo root)
 sys.path.insert(0, str(Path(__file__).parent) if "__file__" in globals() else "scripts")
-from common import ROOT, bmesh_paths, check_yabplot, regions
+from common import ROOT, bmesh_meshes, check_yabplot, regions
 from common import resources as _resources
 
 check_yabplot()
@@ -77,7 +76,6 @@ for name, where, kw in resources("tracts") if TRACTS else []:
 # parts or a misaligned mask stand out
 mask = [nib.load(p).darrays[0].data for p in get_surface_paths("nomedialwall", "label")]
 for name, where, kw in resources("bmesh"):
-    lh, rh = (load_gii2pv(str(p)) for p in bmesh_paths(name, kw))
-    lh["cortex"], rh["cortex"] = mask
+    lh, rh = bmesh_meshes(name, kw, mask, extra_value=0.5)  # cerebellum, brainstem in between
     print(f"bmesh {name} ({where}): {lh.n_points} + {rh.n_points} vertices")
     show(f"bmesh-{name}", yab.plot_vertexwise, lh=lh, rh=rh, scalars="cortex", cmap="viridis")

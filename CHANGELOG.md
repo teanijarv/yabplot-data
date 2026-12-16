@@ -29,6 +29,13 @@ are listed under **Breaking**.
   with TractSeg's bundle definitions (CC BY 4.0). Names follow TractSeg (`AF_left`, `CG_left`,
   `CC_1`), not the `_L`/`_R` of xtract and hcp1065. The source has no `CA` and no whole `CC`
   (for one CC value, give it to `CC_1`-`CC_7`).
+- Brain meshes: `inflated_cb`, `midthickness_cb`, `pial_cb`, `swm_cb`, `very_inflated_cb`,
+  `white_cb`: the same cortex plus the cerebellum and brainstem, in the same space
+  (MNI152NLin6Asym), for display. The cerebellum is FreeSurfer's aseg cerebellum together
+  with the `diedrichsen2009` lobules; the brainstem is aseg's with the midbrain added. `pial`,
+  `midthickness`, `white` and `swm` share one version, whose top reaches halfway towards the
+  cortex and which has grooves between the lobules. The inflated ones are rounder and moved
+  down to clear the inflated cortex. The meshes without `_cb` are unchanged.
 
 ### Changed
 - Every subcortical atlas is meshed anew (each region's mask blurred and meshed at the level
