@@ -8,7 +8,7 @@ Data keyed by name (dict, Series, DataFrame) keeps working unless a name changes
 as a list or array follows the region order, so changes to the order or the number of regions
 are listed under **Breaking**.
 
-## v2 (unreleased, for yabplot 0.7.0)
+## v2 (2026-12-16, for yabplot 0.7.0)
 
 ### Breaking
 - `aal3`, `aal3_nocer`: `Thal_Re_L` and `Thal_Re_R` are added in their place in the source
